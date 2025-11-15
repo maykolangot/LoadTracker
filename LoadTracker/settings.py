@@ -43,7 +43,13 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
 
     'rest_framework',
+    'Tracker',
+    'ClientSide',
+    'User',
 ]
+
+AUTH_USER_MODEL = 'User.CustomUser'
+
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

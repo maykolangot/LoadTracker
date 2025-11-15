@@ -1,15 +1,60 @@
 from django.db import models
 
+# For Locations:
+
+class Province(models.Model):
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return self.name
+
+
+class Municipality(models.Model):
+    province = models.ForeignKey(Province, on_delete=models.CASCADE)
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return f"{self.name}, {self.province.name}"
+
+
+class Barangay(models.Model):
+    municipality = models.ForeignKey(Municipality, on_delete=models.CASCADE)
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return f"{self.name}, {self.municipality.name}"
+
+
+class SpecialPlace(models.Model):
+    barangay = models.ForeignKey(Barangay, on_delete=models.CASCADE)
+    name = models.CharField(max_length=255)
+
+    def __str__(self):
+        return f"{self.name} ({self.barangay.name})"
+    
+
+from django.conf import settings
 
 class Client(models.Model):
+    user = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name='clients'
+    )
+
     name = models.CharField(max_length=255)
     trade_name = models.CharField(max_length=255, blank=True, null=True)
     contact_number = models.CharField(max_length=20)
-    location = models.CharField(max_length=255)
+    province = models.ForeignKey(Province, on_delete=models.SET_NULL, null=True)
+    municipality = models.ForeignKey(Municipality, on_delete=models.SET_NULL, null=True)
+    barangay = models.ForeignKey(Barangay, on_delete=models.SET_NULL, null=True)
+    special_place = models.CharField(max_length=255, blank=True, null=True)
     application_date = models.DateField()
 
     def __str__(self):
         return self.name
+
+
 
 
 class Handler(models.Model):
